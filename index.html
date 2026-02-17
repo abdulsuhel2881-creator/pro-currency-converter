@@ -3,87 +3,403 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Currency Converter Pro - Real-time Rates</title>
+    <title>Currency Converter Pro - Real-time Rates & Analytics</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <h1><i class="fas fa-exchange-alt"></i> Currency Converter Pro</h1>
-            <div class="theme-toggle">
-                <i class="fas fa-moon" id="themeIcon"></i>
-            </div>
-        </header>
-
-        <!-- Main Converter -->
-        <div class="converter-card">
-            <div class="input-group">
-                <label>Amount</label>
-                <div class="input-wrapper">
-                    <input type="number" id="amount" placeholder="1" min="0" step="0.01" value="1">
-                    <span class="currency-symbol">$</span>
-                </div>
-            </div>
-
-            <div class="currency-selects">
-                <div class="select-group">
-                    <label>From</label>
-                    <select id="fromCurrency">
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="INR">INR - Indian Rupee</option>
-                        <option value="GBP">GBP - Pound Sterling</option>
-                        <option value="JPY">JPY - Japanese Yen</option>
-                    </select>
-                </div>
-
-                <div class="swap-btn">
-                    <button id="swapBtn"><i class="fas fa-exchange-alt"></i></button>
-                </div>
-
-                <div class="select-group">
-                    <label>To</label>
-                    <select id="toCurrency">
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="INR">INR - Indian Rupee</option>
-                        <option value="GBP">GBP - Pound Sterling</option>
-                        <option value="JPY">JPY - Japanese Yen</option>
-                    </select>
-                </div>
-            </div>
-
-            <button id="convertBtn" class="convert-btn">
-                <span id="btnText">Get Live Rate</span>
-                <div class="loading-spinner" id="loadingSpinner"></div>
-            </button>
-
-            <div class="result" id="result">
-                <div class="result-amount">0</div>
-                <div class="result-rate">1 USD = 0 EUR (1X)</div>
-                <div class="last-updated">Last updated: Never</div>
+    <div class="app-wrapper">
+        <!-- Global Loading Overlay -->
+        <div class="global-loader" id="globalLoader">
+            <div class="loader-content">
+                <div class="loader-spinner"></div>
+                <p>Initializing Currency Pro...</p>
             </div>
         </div>
 
-        <!-- Favorites -->
-        <div class="favorites-section">
-            <h3><i class="fas fa-star"></i> Quick Favorites</h3>
-            <div class="favorites-grid" id="favoritesGrid"></div>
-            <button id="addFavorite" class="add-fav-btn">
-                <i class="fas fa-plus"></i> Add Current Pair
-            </button>
-        </div>
+        <!-- Notification System -->
+        <div class="notification-container" id="notificationContainer"></div>
 
-        <!-- History -->
-        <div class="history-section">
-            <h3><i class="fas fa-history"></i> Recent Conversions</h3>
-            <div class="history-list" id="historyList"></div>
+        <!-- Main Container -->
+        <div class="container">
+            <!-- Enhanced Header with Navigation -->
+            <header class="header enhanced-header">
+                <div class="header-left">
+                    <div class="logo">
+                        <i class="fas fa-exchange-alt logo-icon"></i>
+                        <h1>Currency Converter Pro</h1>
+                        <span class="pro-badge">PRO</span>
+                    </div>
+                </div>
+                <nav class="header-nav">
+                    <button class="nav-btn active" data-section="converter">
+                        <i class="fas fa-calculator"></i> Converter
+                    </button>
+                    <button class="nav-btn" data-section="analytics">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </button>
+                    <button class="nav-btn" data-section="portfolio">
+                        <i class="fas fa-wallet"></i> Portfolio
+                    </button>
+                    <button class="nav-btn" data-section="favorites">
+                        <i class="fas fa-star"></i> Favorites
+                    </button>
+                    <button class="nav-btn" data-section="history">
+                        <i class="fas fa-history"></i> History
+                    </button>
+                    <button class="nav-btn" data-section="settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                </nav>
+                <div class="header-right">
+                    <div class="user-status">
+                        <i class="fas fa-circle status-online"></i>
+                        <span>Online</span>
+                    </div>
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Sections -->
+            <main class="main-content">
+                <!-- Primary Converter Section -->
+                <section id="converter" class="content-section active">
+                    <div class="section-header">
+                        <h2><i class="fas fa-exchange-alt"></i> Real-time Currency Converter</h2>
+                        <div class="section-controls">
+                            <button class="control-btn" id="liveToggle">
+                                <i class="fas fa-bolt"></i> Live Rates
+                            </button>
+                            <button class="control-btn" id="voiceBtn">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="converter-grid">
+                        <!-- Main Converter Card -->
+                        <div class="converter-card primary-card">
+                            <div class="input-section">
+                                <div class="input-group amount-input">
+                                    <label for="amount">
+                                        <i class="fas fa-coins"></i> Amount
+                                    </label>
+                                    <div class="input-wrapper enhanced-input">
+                                        <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01" value="1">
+                                        <span class="currency-symbol" id="fromSymbol">$</span>
+                                        <div class="input-actions">
+                                            <button class="input-action" id="amountClear">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="currency-controls">
+                                    <div class="currency-select-group">
+                                        <label for="fromCurrency">From Currency</label>
+                                        <div class="select-wrapper">
+                                            <select id="fromCurrency" class="currency-select">
+                                                <!-- Populated by JS -->
+                                            </select>
+                                            <i class="fas fa-chevron-down select-arrow"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="swap-container">
+                                        <button id="swapBtn" class="swap-btn enhanced-swap">
+                                            <i class="fas fa-exchange-alt swap-icon"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="currency-select-group">
+                                        <label for="toCurrency">To Currency</label>
+                                        <div class="select-wrapper">
+                                            <select id="toCurrency" class="currency-select">
+                                                <!-- Populated by JS -->
+                                            </select>
+                                            <i class="fas fa-chevron-down select-arrow"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="action-section">
+                                <button id="convertBtn" class="convert-btn primary-gradient">
+                                    <span class="btn-text" id="btnText">Get Live Exchange Rate</span>
+                                    <div class="loading-spinner" id="loadingSpinner"></div>
+                                </button>
+                            </div>
+
+                            <!-- Enhanced Results -->
+                            <div class="results-section" id="result">
+                                <div class="result-primary">
+                                    <div class="result-amount-container">
+                                        <span class="result-label">Converted Amount:</span>
+                                        <div class="result-amount" id="resultAmount">0.00</div>
+                                        <span class="result-currency" id="resultCurrency">EUR</span>
+                                    </div>
+                                </div>
+                                <div class="result-details">
+                                    <div class="rate-info">
+                                        <span class="rate-label">Exchange Rate:</span>
+                                        <span class="rate-value" id="resultRate">1 USD = 0.00 EUR</span>
+                                        <span class="rate-multiplier" id="rateMultiplier">(1X)</span>
+                                    </div>
+                                    <div class="time-info">
+                                        <span class="time-label">Last Updated:</span>
+                                        <span class="time-value" id="lastUpdated">Never</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="quick-actions">
+                                <button class="quick-action-btn" id="addFavorite">
+                                    <i class="fas fa-star"></i> Save Pair
+                                </button>
+                                <button class="quick-action-btn" id="copyResult">
+                                    <i class="fas fa-copy"></i> Copy Result
+                                </button>
+                                <button class="quick-action-btn" id="shareResult">
+                                    <i class="fas fa-share-alt"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Rates Sidebar -->
+                        <div class="live-rates-sidebar">
+                            <div class="sidebar-header">
+                                <h3><i class="fas fa-bolt"></i> Live Rates</h3>
+                                <button class="sidebar-toggle" id="sidebarToggle">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            </div>
+                            <div class="live-rates-list" id="liveRatesList">
+                                <!-- Live rates populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Currency Analytics</h2>
+                        <div class="analytics-controls">
+                            <select id="analyticsPeriod">
+                                <option value="1D">1 Day</option>
+                                <option value="7D">7 Days</option>
+                                <option value="30D">30 Days</option>
+                                <option value="1Y">1 Year</option>
+                            </select>
+                            <button class="control-btn" id="compareToggle">
+                                <i class="fas fa-balance-scale"></i> Compare
+                            </button>
+                        </div>
+                    </div>
+                    <div class="analytics-grid">
+                        <div class="chart-container">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                        <div class="analytics-stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="trendValue">+2.3%</div>
+                                <div class="stat-label">24h Change</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="volatilityValue">1.2%</div>
+                                <div class="stat-label">Volatility</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="highValue">$1.234</div>
+                                <div class="stat-label">24h High</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="lowValue">$1.198</div>
+                                <div class="stat-label">24h Low</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Portfolio Section -->
+                <section id="portfolio" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-wallet"></i> Investment Portfolio</h2>
+                        <button class="control-btn primary" id="addPortfolio">
+                            <i class="fas fa-plus"></i> Add Holding
+                        </button>
+                    </div>
+                    <div class="portfolio-grid" id="portfolioGrid">
+                        <!-- Portfolio items populated by JS -->
+                    </div>
+                    <div class="portfolio-summary">
+                        <div class="summary-card total-value">
+                            <div class="summary-value" id="totalValue">$12,450.23</div>
+                            <div class="summary-change positive">+2.8% (+$342)</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Favorites Section -->
+                <section id="favorites" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-star"></i> Favorite Pairs</h2>
+                        <div class="section-controls">
+                            <input type="text" id="favoritesSearch" placeholder="Search favorites...">
+                            <button id="clearFavorites" class="control-btn danger">
+                                <i class="fas fa-trash"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="favorites-grid" id="favoritesGrid">
+                        <!-- Favorites populated by JS -->
+                    </div>
+                </section>
+
+                <!-- History Section -->
+                <section id="history" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-history"></i> Conversion History</h2>
+                        <div class="section-controls">
+                            <select id="historyFilter">
+                                <option value="all">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                            <button id="clearHistory" class="control-btn danger">
+                                <i class="fas fa-trash"></i> Clear History
+                            </button>
+                        </div>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <!-- History populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings" class="content-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> Settings & Preferences</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="setting-group">
+                            <h3>API & Data</h3>
+                            <div class="setting-item">
+                                <label>Auto-refresh rate</label>
+                                <select id="refreshRate">
+                                    <option value="1000">1 second</option>
+                                    <option value="5000">5 seconds</option>
+                                    <option value="10000" selected>10 seconds</option>
+                                    <option value="30000">30 seconds</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="liveUpdates" checked> Enable live updates
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-group">
+                            <h3>Appearance</h3>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="animations"> Enable animations
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="soundEffects"> Sound effects
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-group">
+                            <h3>Data Storage</h3>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="saveHistory" checked> Save conversion history
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="saveFavorites" checked> Save favorite pairs
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-group">
+                            <h3>Export Data</h3>
+                            <button class="control-btn primary" id="exportData">
+                                <i class="fas fa-download"></i> Export All Data
+                            </button>
+                            <button class="control-btn secondary" id="importData">
+                                <i class="fas fa-upload"></i> Import Data
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Floating Action Button -->
+            <div class="fab-container">
+                <button class="fab primary-fab" id="quickConvert">
+                    <i class="fas fa-calculator"></i>
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Add Portfolio Modal -->
+    <div class="modal-overlay" id="portfolioModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Portfolio Holding</h3>
+                <button class="modal-close" id="closePortfolioModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="portfolioForm">
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="portfolioCurrency">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="portfolioAmount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Purchase Price</label>
+                    <input type="number" id="purchasePrice" step="0.0001" required>
+                </div>
+                <div class="form-group">
+                    <label>Purchase Date</label>
+                    <input type="date" id="purchaseDate">
+                </div>
+                <button type="submit" class="btn-primary full-width">Add Holding</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Voice Modal -->
+    <div class="modal-overlay" id="voiceModal">
+        <div class="voice-modal">
+            <div class="voice-header">
+                <i class="fas fa-microphone"></i>
+                <span>Voice Input Active</span>
+            </div>
+            <div class="voice-waveform" id="voiceWaveform"></div>
+            <button id="stopVoice" class="voice-stop">Stop Listening</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
